@@ -67,6 +67,22 @@ def main() -> int:
     nc = pc.score(_dc.replace(STRUCTURED, has_contract=False).traits())
     check("L7 contract carries format", nc["format"] < s["format"], str(nc))
 
+
+    # --- Lesson 11: promptlib ---
+    from lesson11 import promptlib as pl
+    from lesson7.promptgap import STRUCTURED as _STRUCTURED
+    check("library holds six records", len(pl.LIBRARY) == 6,
+          f"{len(pl.LIBRARY)} records")
+    check("audit passes on the built library",
+          all(ok for _, ok in pl.audit()))
+    check("all three found copies diverge from canonical",
+          len(pl.FOUND_COPIES) == 3
+          and all(pl.divergences(c) for c in pl.FOUND_COPIES))
+    _triage = pl.LIBRARY[0]
+    check("triage prod pin resolves to the structured text",
+          _triage.get(_triage.pins["prod"]).template
+          == _STRUCTURED.template)
+
     print(f"CHECKS {CHECKS}, FAILURES {FAILURES}")
     print("OVERALL PASS" if FAILURES == 0 else "OVERALL FAIL")
     return 0 if FAILURES == 0 else 1
