@@ -55,6 +55,18 @@ def main() -> int:
     rec.pins["production"] = "0.1.0"
     check("record round-trip", rec.get(rec.pins["production"]).version == "0.1.0")
 
+    # --- Lesson 7: promptgap --------------------------------------------
+    from lesson7.promptgap import ADHOC, STRUCTURED
+    import dataclasses as _dc
+    a = pc.score(ADHOC.traits())
+    check("L7 adhoc measured", (a["intent"], a["format"], a["escalations_routed"]) == (0.625, 0.562, 0), str(a))
+    s = pc.score(STRUCTURED.traits())
+    check("L7 structured measured", (s["intent"], s["format"], s["escalations_routed"]) == (0.875, 0.891, 12), str(s))
+    np_ = pc.score(_dc.replace(STRUCTURED, has_policy_block=False).traits())
+    check("L7 policy carries routing", np_["escalations_routed"] == 0, str(np_))
+    nc = pc.score(_dc.replace(STRUCTURED, has_contract=False).traits())
+    check("L7 contract carries format", nc["format"] < s["format"], str(nc))
+
     print(f"CHECKS {CHECKS}, FAILURES {FAILURES}")
     print("OVERALL PASS" if FAILURES == 0 else "OVERALL FAIL")
     return 0 if FAILURES == 0 else 1
