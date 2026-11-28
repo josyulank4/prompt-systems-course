@@ -147,6 +147,17 @@ def main() -> int:
     check("regrgate passes the completed example bank (v2.0.0)",
           verdicts["2.0.0"] == "PASS")
 
+    # Lesson 31: canaryroll - the canary catches what totals hide
+    from lesson31.canaryroll import bucket_of, canary_report
+    rep31 = canary_report()
+    check("canary routed totals tie at 11/12 - the trap is real",
+          rep31["prod_routed"] == 11 and rep31["cand_routed"] == 11)
+    check("the canary aborts on case-090, answered by the candidate",
+          rep31["abort"] and rep31["answered"] == ["case-090"])
+    check("bucketing is deterministic and inside 0-99",
+          bucket_of("cust-090") == bucket_of("cust-090")
+          and 0 <= bucket_of("cust-090") < 100)
+
     print(f"CHECKS {CHECKS}, FAILURES {FAILURES}")
     print("OVERALL PASS" if FAILURES == 0 else "OVERALL FAIL")
     return 0 if FAILURES == 0 else 1
