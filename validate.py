@@ -83,6 +83,31 @@ def main() -> int:
           _triage.get(_triage.pins["prod"]).template
           == _STRUCTURED.template)
 
+    # --- Lesson 15: promptver ---
+    import copy as _copy
+    from lesson15 import promptver as pv
+    _ci, _cf, _cr = pv.measured(pv.CANDIDATE_110)
+    _pi, _pf, _pr = pv.measured(_STRUCTURED)
+    check("candidate 1.1.0 beats the pin on intent, routing held",
+          _ci > _pi and _cr[0] == 12,
+          f"candidate {_ci:.3f} vs pinned {_pi:.3f}")
+    _bi, _bf, _br = pv.measured(pv.BROKEN_120)
+    check("the hurried 1.2.0 routes nothing",
+          _br[0] == 0, f"routed {_br[0]}/12")
+    pv.PIN_LOG.clear()
+    _lib = _copy.deepcopy(pl.LIBRARY)
+    _tr = _lib[0]
+    _tr.versions.append(_copy.deepcopy(pv.CANDIDATE_110))
+    _tr.versions.append(_copy.deepcopy(pv.BROKEN_120))
+    pv.set_pin(_tr, "prod", "1.1.0", "test", "promote")
+    _rel = pv.snapshot_release(_lib, "TEST")
+    pv.set_pin(_tr, "prod", "1.2.0", "test", "the incident")
+    _moved = pv.restore_release(_lib, _rel, by="test")
+    check("rollback restores the release in one operation",
+          _moved == ["support.triage"]
+          and _tr.pins["prod"] == "1.1.0"
+          and len(pv.PIN_LOG) == 3)
+
     print(f"CHECKS {CHECKS}, FAILURES {FAILURES}")
     print("OVERALL PASS" if FAILURES == 0 else "OVERALL FAIL")
     return 0 if FAILURES == 0 else 1
