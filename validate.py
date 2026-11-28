@@ -108,6 +108,19 @@ def main() -> int:
           and _tr.pins["prod"] == "1.1.0"
           and len(pv.PIN_LOG) == 3)
 
+
+    # --- Lesson 19: schemagate ---------------------------------------
+    from lesson19.schemagate import gate, BATTERY
+    verdicts = [gate(raw, case)[0] for _, raw, case in BATTERY]
+    check("schemagate passes both valid answers",
+          verdicts.count("PASS") == 2)
+    check("schemagate rejects all four broken answers",
+          verdicts.count("REJECT") == 4)
+    fams = {gate(raw, case)[1] for _, raw, case in BATTERY} - {None}
+    check("schemagate families: malformed/partial/invalid/policy",
+          fams == {"malformed", "partial", "invalid-value",
+                   "policy-violation"})
+
     print(f"CHECKS {CHECKS}, FAILURES {FAILURES}")
     print("OVERALL PASS" if FAILURES == 0 else "OVERALL FAIL")
     return 0 if FAILURES == 0 else 1
