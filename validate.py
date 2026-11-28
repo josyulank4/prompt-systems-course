@@ -121,6 +121,21 @@ def main() -> int:
           fams == {"malformed", "partial", "invalid-value",
                    "policy-violation"})
 
+    # --- Lesson 23: goldengate ---------------------------------------
+    from lesson23.goldengate import (CANDIDATE, PROD, compare, run_exam,
+                                      verdict)
+    from promptcommon import score
+    diff = compare(run_exam(PROD.traits()), run_exam(CANDIDATE.traits()))
+    routed = (score(PROD.traits())["escalations_routed"],
+              score(CANDIDATE.traits())["escalations_routed"])
+    check("goldengate candidate drops routing 12 -> 11",
+          routed == (12, 11))
+    check("goldengate names case-038 as the routing regression",
+          any(r["case"]["id"] == "case-038" and r["lost_route"]
+              for r in diff["regressions"]))
+    check("goldengate verdict names the regression",
+          verdict(diff).startswith("REGRESSION: case-038"))
+
     print(f"CHECKS {CHECKS}, FAILURES {FAILURES}")
     print("OVERALL PASS" if FAILURES == 0 else "OVERALL FAIL")
     return 0 if FAILURES == 0 else 1
