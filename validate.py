@@ -158,6 +158,23 @@ def main() -> int:
           bucket_of("cust-090") == bucket_of("cust-090")
           and 0 <= bucket_of("cust-090") < 100)
 
+
+    # --- Lesson 35: modelswap (re-qualify the prompt on a new model) ---
+    from lesson35.modelswap import (INCUMBENT, NEW_MODEL, PROD, PAIRS,
+                                    judge_pair, run_exam_on, totals)
+    anchor_rows = run_exam_on(PROD.traits(), INCUMBENT)
+    pair_verdicts = {}
+    for version, prompt, model, _note in PAIRS:
+        rows = run_exam_on(prompt.traits(), model)
+        pair_verdicts[version] = judge_pair(anchor_rows, rows)[0]
+    asis_rows = run_exam_on(PROD.traits(), NEW_MODEL)
+    check("modelswap: the prompt unchanged on the new model routes 9/12 (BLOCK)",
+          totals(asis_rows)[2] == 9 and pair_verdicts["1.0.0"] == "BLOCK")
+    check("modelswap: the held candidate restores routing but breaches the access floor (BLOCK)",
+          pair_verdicts["1.1.0"] == "BLOCK")
+    check("modelswap: the migration bank passes as a pair (PASS, routing held)",
+          pair_verdicts["2.1.0"] == "PASS" and totals(run_exam_on(PAIRS[2][1].traits(), NEW_MODEL))[2] == 12)
+
     print(f"CHECKS {CHECKS}, FAILURES {FAILURES}")
     print("OVERALL PASS" if FAILURES == 0 else "OVERALL FAIL")
     return 0 if FAILURES == 0 else 1
