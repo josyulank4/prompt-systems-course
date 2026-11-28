@@ -136,6 +136,17 @@ def main() -> int:
     check("goldengate verdict names the regression",
           verdict(diff).startswith("REGRESSION: case-038"))
 
+    # --- Lesson 27: regrgate -----------------------------------------
+    from lesson27.regrgate import CANDIDATES, gate
+    verdicts = {c.version: gate(PROD.traits(), c.traits())[0]
+                for c in CANDIDATES}
+    check("regrgate holds the five-example trade (v1.1.0)",
+          verdicts["1.1.0"] == "HOLD")
+    check("regrgate blocks the routing regression (v1.3.0)",
+          verdicts["1.3.0"] == "BLOCK")
+    check("regrgate passes the completed example bank (v2.0.0)",
+          verdicts["2.0.0"] == "PASS")
+
     print(f"CHECKS {CHECKS}, FAILURES {FAILURES}")
     print("OVERALL PASS" if FAILURES == 0 else "OVERALL FAIL")
     return 0 if FAILURES == 0 else 1
