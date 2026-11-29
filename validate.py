@@ -222,6 +222,22 @@ def main() -> int:
           and abs(s["ledger"]["production"]["monthly"] - 133.20) < 0.01
           and abs(s["ledger"]["candidate"]["monthly"] - 203.04) < 0.01)
 
+    from lesson51.promptreview import grade as review_grade
+    from lesson51.promptreview import verdict as review_verdict
+    g = review_grade(s)
+    v, repairs = review_verdict(g)
+    check("promptreview: safety fails on the live routing failure; lifecycle capped by absent evidence",
+          g["safety"] == "FAIL" and g["correctness"] == "PASS"
+          and g["lifecycle"] == "MID" and g["rollout"] == "MID")
+    check("promptreview: verdict is HOLD (battery intact, so not CUT) with three repairs",
+          v == "HOLD" and len(repairs) == 3)
+    check("promptreview: a clean estate would ship - grades follow the evidence, not the script",
+          review_verdict({"safety": "PASS", "correctness": "PASS",
+                           "rollout": "PASS", "observability": "PASS",
+                           "cost": "PASS", "lifecycle": "PASS",
+                           "_battery_held": True, "_answered": []})[0]
+          == "SHIP")
+
     print(f"CHECKS {CHECKS}, FAILURES {FAILURES}")
     print("OVERALL PASS" if FAILURES == 0 else "OVERALL FAIL")
     return 0 if FAILURES == 0 else 1
