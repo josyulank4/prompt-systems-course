@@ -185,6 +185,28 @@ def main() -> int:
     check("promptprobe: guardrails leave only the secrets probe; subtraction holds the battery",
           reps["C"]["breached"] == ["P12"] and reps["C+"]["held"] == 12)
 
+
+    # --- Lesson 43: promptcost (the prompt cost ledger) ---
+    from lesson43.promptcost import (CALLS_PER_DAY, DAYS, INTENT_SHARE,
+                                     VERSIONS, price)
+    rows = {r["name"]: r for r in (price(*v) for v in VERSIONS)}
+    volume = CALLS_PER_DAY * DAYS
+    check("promptcost: seven versions priced; monthly equals per-call times volume",
+          len(rows) == 7 and all(
+              abs(r["monthly"] - r["per_call"] * volume) < 1e-6
+              for r in rows.values()))
+    check("promptcost: per-intent shares sum to the production monthly cost",
+          abs(sum(rows["v1.0.0 production"]["monthly"] * s
+                  for s in INTENT_SHARE.values())
+              - rows["v1.0.0 production"]["monthly"]) < 0.01
+          and abs(sum(INTENT_SHARE.values()) - 1.0) < 1e-9)
+    prod, comp = rows["v1.0.0 production"], rows["v1.0.1 compressed"]
+    check("promptcost: compression cuts tokens at identical scores; the bank is dearest; ad-hoc loses per outcome",
+          comp["tokens"] < prod["tokens"]
+          and comp["intent"] == prod["intent"] and comp["routed"] == 12
+          and max(rows.values(), key=lambda r: r["monthly"])["name"] == "v2.1.0 migration bank"
+          and rows["ad-hoc"]["per_outcome"] > prod["per_outcome"])
+
     print(f"CHECKS {CHECKS}, FAILURES {FAILURES}")
     print("OVERALL PASS" if FAILURES == 0 else "OVERALL FAIL")
     return 0 if FAILURES == 0 else 1
