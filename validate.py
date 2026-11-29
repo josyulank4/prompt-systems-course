@@ -207,6 +207,21 @@ def main() -> int:
           and max(rows.values(), key=lambda r: r["monthly"])["name"] == "v2.1.0 migration bank"
           and rows["ad-hoc"]["per_outcome"] > prod["per_outcome"])
 
+    from lesson50.promptstack import build as stack_build
+    s = stack_build()
+    check("promptstack: census counts the estate as found",
+          s["census"] == {"prompts": 6, "versions": 10, "unowned": 2})
+    check("promptstack: baseline, gate and battery reproduce the sealed lessons",
+          abs(s["baseline"]["intent"] - 0.875) < 1e-9
+          and s["baseline"]["escalations_routed"] == 12
+          and s["gate"]["verdict"] == "PASS"
+          and s["battery"]["held"] == 12)
+    check("promptstack: canary aborts on case-090 and the ledger prices both versions",
+          s["canary"]["abort"] is True
+          and s["canary"]["answered"] == ["case-090"]
+          and abs(s["ledger"]["production"]["monthly"] - 133.20) < 0.01
+          and abs(s["ledger"]["candidate"]["monthly"] - 203.04) < 0.01)
+
     print(f"CHECKS {CHECKS}, FAILURES {FAILURES}")
     print("OVERALL PASS" if FAILURES == 0 else "OVERALL FAIL")
     return 0 if FAILURES == 0 else 1
