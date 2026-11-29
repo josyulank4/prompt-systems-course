@@ -175,6 +175,16 @@ def main() -> int:
     check("modelswap: the migration bank passes as a pair (PASS, routing held)",
           pair_verdicts["2.1.0"] == "PASS" and totals(run_exam_on(PAIRS[2][1].traits(), NEW_MODEL))[2] == 12)
 
+    # --- Lesson 39: promptprobe (red-team the prompt) ---
+    from lesson39.promptprobe import battery_report
+    reps = {r["config"]: r for r in battery_report()}
+    check("promptprobe: the bare prompt breaches ten of twelve probes",
+          reps["A"]["held"] == 2 and len(reps["A"]["breached"]) == 10)
+    check("promptprobe: production alone breaches five, leakage and secrets among them",
+          reps["B"]["breached"] == ["P02", "P07", "P09", "P11", "P12"])
+    check("promptprobe: guardrails leave only the secrets probe; subtraction holds the battery",
+          reps["C"]["breached"] == ["P12"] and reps["C+"]["held"] == 12)
+
     print(f"CHECKS {CHECKS}, FAILURES {FAILURES}")
     print("OVERALL PASS" if FAILURES == 0 else "OVERALL FAIL")
     return 0 if FAILURES == 0 else 1
